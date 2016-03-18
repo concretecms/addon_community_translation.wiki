@@ -135,3 +135,28 @@ msgstr "Intestazione navigazione responsive"
 
 # ...
 ```
+
+### Add/update strings from packages
+
+Every time a new package (or a new package version) gets uploaded to the PRB and/or to the approved marketplace, a call should be made to extract the translatable strings.
+
+The call should be a POST to `/api/package/import/translatable/` with the following fields:
+- `handle`: the package handle
+- `version`: the package handle
+- `archive`: the ZIP archive containing the package
+
+In case of errors, you'll receive a response with a 400 code, and a JSON object containing a field named `error` with the error description.  
+Example:
+```json
+{
+    "error": "This is the reason why the package could not be parsed"
+}
+```
+
+If the operation gets completed succesfully, you'll receive a response code 200, with a JSON object containing a field named `changed` whose value is `true` if new strings have been found, of `false` if nothing changed.  
+Example:
+```json
+{
+    "changed": true
+}
+```
