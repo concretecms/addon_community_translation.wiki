@@ -9,6 +9,12 @@ You can use the special group `Guest` to allow everyone to use the API functions
 
 If you specify a user group different from `Guest`, the API calls must include a special header named `API-Token`, whose value can be created for every user in the `/dashboard/users/search` dashboard page. If public profiles are enabled, every registered user can create/change/remove their own access token in the `/account/edit_profile` page.
 
+
+## Errors
+
+In case of errors, the HTTP response code will be 400 or greater, and the response body will be contain the error description (in text/plain format using the UTF-8 encoding).
+
+
 ## Entry points
 
 ### List the available languages
@@ -67,10 +73,10 @@ For instance, to list all the core versions managed you can call `/api/package//
 
 ### Get some translation progress of a specific package version
 
-In order to retrieve the translation progress of a package versio, you have to make a `GET` call to `/api/locales/PACKAGE_HANDLE/PACKAGE_VERSION/MINIMUM_LEVEL/`, where:
+In order to retrieve the translation progress of a package version, you have to make a `GET` call to `/api/locales/PACKAGE_HANDLE/PACKAGE_VERSION/MINIMUM_LEVEL/`, where:
 - `PACKAGE_HANDLE` is the handle of the package (that's an empty string for the concrete5 core)
 - `PACKAGE_VERSION` is the version of the package
-- `MINIMUM_LEVEL` is the minimum translation progress (from 0 to 100) of the languages (the languages that are below that thresold will be excluded from the results). Use a value of `0` to list all the languages.
+- `MINIMUM_LEVEL` is the minimum translation progress (from 0 to 100) of the languages (the languages that are below that threshold will be excluded from the results). Use a value of `0` to list all the languages.
 
 For instance, to retrieve the stats about the concrete5 core - 5.7 development series, for the languages that are translated at 90% or above, simply call `/api/locales//dev-5.7/90/` to get a result like this:
 
@@ -145,15 +151,7 @@ The call should be a POST to `/api/package/import/translatable/` with the follow
 - `version`: the package handle
 - `archive`: the ZIP archive containing the package
 
-In case of errors, you'll receive a response with a 400 code, and a JSON object containing a field named `error` with the error description.  
-Example:
-```json
-{
-    "error": "This is the reason why the package could not be parsed"
-}
-```
-
-If the operation gets completed succesfully, you'll receive a response code 200, with a JSON object containing a field named `changed` whose value is `true` if new strings have been found, of `false` if nothing changed.  
+If the operation gets completed successfully, you'll receive a response code 200, with a JSON object containing a field named `changed` whose value is `true` if new strings have been found, of `false` if nothing changed.  
 Example:
 ```json
 {
