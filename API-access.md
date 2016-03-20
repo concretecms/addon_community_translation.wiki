@@ -158,3 +158,330 @@ Example:
     "changed": true
 }
 ```
+
+
+## Sample code to perform API calls
+
+Here's a sample class that makes it easy to perform API calls and retrieve their results:
+
+```php
+class TranslateAPI
+{
+    /**
+     * The root URL of the APIs.
+     *
+     * @var string
+     */
+    protected $rootURL = 'https://translate.concrete5.org/api';
+
+    /**
+     * The API entry point.
+     *
+     * @var string
+     */
+    protected $entryPoint;
+
+    /**
+     * The API token.
+     *
+     * @var string
+     */
+    protected $token;
+
+    /**
+     * The fields to post.
+     *
+     * @var array
+     */
+    protected $postFields;
+
+    /**
+     * The files to post.
+     *
+     * @var array
+     */
+    protected $postFiles;
+
+    /**
+     * Data from the last response.
+     *
+     * @var null|array
+     */
+    protected $lastResponse;
+
+    /**
+     * Initializes the instance.
+     */
+    public function __construct()
+    {
+        $this->reset(false);
+    }
+
+    /**
+     * Set the root URL of the APIs.
+     *
+     * @param string $value
+     */
+    public function setRootURL($value)
+    {
+        $this->rootURL = (string) $value;
+    }
+
+    /**
+     * Set the API entry point.
+     *
+     * @param string $value
+     */
+    public function setEntryPoint($value)
+    {
+        $this->entryPoint = (string) $value;
+    }
+
+    /**
+     * Set the API token.
+     *
+     * @param string $value
+     */
+    public function setToken($value)
+    {
+        $this->token = (string) $value;
+    }
+
+    /**
+     * Set a field to be sent via POST.
+     *
+     * @param string $fieldName
+     * @param string $value
+     */
+    public function setPostField($fieldName, $value)
+    {
+        $this->postFields[$fieldName] = $value;
+    }
+
+    /**
+     * (Re)Set all the fields to be sent via POST.
+     *
+     * @param array $postFields
+     */
+    public function setPostFields(array $postFields)
+    {
+        $this->postFields = $postFields;
+    }
+
+    /**
+     * Set a file to be sent via POST.
+     *
+     * @param string $fieldName
+     * @param string $path
+     */
+    public function setPostFile($fieldName, $path)
+    {
+        $this->postFiles[$fieldName] = $path;
+    }
+
+    /**
+     * (Re)Set all the files to be sent via POST.
+     *
+     * @param array $postFiles
+     */
+    public function setPostFiles(array $postFiles)
+    {
+        $this->postFiles = $postFiles;
+    }
+
+    /**
+     * Reset all the data.
+     *
+     * @param bool $keepToken Keep the API token?
+     */
+    public function reset($keepToken = true)
+    {
+        $this->lastResponse = null;
+        $this->entryPoint = null;
+        if (!$keepToken) {
+            $this->token = '';
+        }
+        $this->postFields = array();
+        $this->postFiles = array();
+    }
+
+    /**
+     * Perform the API call.
+     *
+     * @throws \Exception
+     *
+     * @return array{
+     *
+     *     @var int $code
+     *     @var mixed $result
+     * }
+     */
+    public function exec()
+    {
+        $this->lastResponse = null;
+        if ($this->entryPoint === null) {
+            throw new \Exception('API entry point not set.');
+        }
+        $ch = curl_init();
+        $url = rtrim($this->rootURL, '/').'/'.ltrim($this->entryPoint, '/');
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_FAILONERROR, false);
+        curl_setopt($ch, CURLOPT_HEADER, false);
+        if (empty($this->postFields) && empty($this->postFiles)) {
+            curl_setopt($ch, CURLOPT_POST, false);
+        } else {
+            curl_setopt($ch, CURLOPT_POST, true);
+            if (defined('CURLOPT_SAFE_UPLOAD')) {
+                curl_setopt($ch, CURLOPT_SAFE_UPLOAD, true);
+            }
+            if (empty($this->postFiles)) {
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $this->postFields);
+            } else {
+                $fields = $this->postFields;
+                if (class_exists('\CURLFile')) {
+                    foreach ($this->postFiles as $fieldName => $path) {
+                        $fields[$fieldName] = new \CURLFile($path);
+                    }
+                } else {
+                    if (defined('CURLOPT_SAFE_UPLOAD')) {
+                        curl_setopt($ch, CURLOPT_SAFE_UPLOAD, false);
+                    }
+                    foreach ($this->postFiles as $fieldName => $path) {
+                        $fields[$fieldName] = '@'.$path;
+                    }
+                }
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $fields);
+            }
+        }
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $headers = array(
+            'Expect: ',
+        );
+        if ($this->token !== '') {
+            $headers[] = 'API-Token: '.$this->token;
+        }
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        $responseBody = curl_exec($ch);
+        if (!is_string($responseBody)) {
+            $err = @curl_error($ch) ?: 'Unknown cURL error';
+            @curl_close($ch);
+            throw new \Exception($err);
+        }
+        $info = curl_getinfo($ch);
+        curl_close($ch);
+        if (!is_array($info)) {
+            throw new \Exception('Failed to get response info');
+        }
+        if (!isset($info['http_code'])) {
+            throw new \Exception('Failed to get HTTP response code');
+        }
+        $responseCode = @intval($info['http_code']);
+        $contentType = isset($info['content_type']) ? (string) $info['content_type'] : '';
+        $contentLength = (isset($info['size_download']) && is_numeric($info['size_download'])) ? @intval($info['size_download']) : null;
+        if ($responseCode < 200) {
+            throw new \Exception('Invalid HTTP response code received: '.$info['http_code']);
+        }
+        if ($responseCode >= 400) {
+            if (strpos($contentType, 'text/plain') !== 0) {
+                $errorMessage = 'Wrong content type of error '.$responseCode.': '.$contentType;
+            } else {
+                $errorMessage = $responseBody;
+            }
+            throw new \Exception($errorMessage, $responseCode);
+        }
+        if ($contentLength !== null && strlen($responseBody) !== $contentLength) {
+            throw new \Exception("Wrong response size (expected: $contentLength, received: ".strlen($responseBody).")");
+        }
+        if (strpos($contentType, 'application/json') === 0) {
+            if (strcasecmp(trim($responseBody), 'null') === 0) {
+                $result = null;
+            } else {
+                $result = @json_decode($responseBody, true);
+                if ($result === null) {
+                    throw new \Exception('Failed to decode JSON response');
+                }
+            }
+        } else {
+            $result = $responseBody;
+        }
+
+        $this->lastResponse = array(
+            'code' => $responseCode,
+            'type' => $contentType,
+            'data' => $result,
+        );
+    }
+
+    /**
+     * Return the HTTP code of the last good API call.
+     *
+     * @throws \Exception
+     *
+     * @return int
+     */
+    public function getLastResponseCode()
+    {
+        if ($this->lastResponse === null) {
+            throw new \Exception('No last good API call data.');
+        }
+
+        return $this->lastResponse['code'];
+    }
+
+    /**
+     * Return the Content Type of the last good API call.
+     *
+     * @throws \Exception
+     *
+     * @return string
+     */
+    public function getLastResponseType()
+    {
+        if ($this->lastResponse === null) {
+            throw new \Exception('No last good API call data.');
+        }
+
+        return $this->lastResponse['type'];
+    }
+
+    /**
+     * Return the last response data.
+     *
+     * @throws \Exception
+     *
+     * @return mixed
+     */
+    public function getLastResponseData()
+    {
+        if ($this->lastResponse === null) {
+            throw new \Exception('No last good API call data.');
+        }
+
+        return $this->lastResponse['data'];
+    }
+}
+```
+
+Sample usage:
+
+```php
+$api = new TranslateAPI();
+$api->setEntryPoint('package/update/translations');
+$api->setToken('your api token');
+$api->setPostFields(array(
+    'handle' => 'community_translation',
+    'version' => '0.0.1',
+));
+$api->setPostFile('archive', '/path/to/community_translation-0.0.1.zip');
+try {
+    $api->exec();
+} catch (\Exception $x) {
+    echo $x->getMessage();
+    return;
+}
+
+echo 'HTTP response code: ', $api->getLastResponseCode(), "\n";
+echo 'HTTP response content-type: ', $api->getLastResponseType(), "\n";
+echo 'HTTP response: ', "\n";
+var_dump($api->getLastResponseData();
+```
