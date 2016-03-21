@@ -17,6 +17,8 @@ In case of errors, the HTTP response code will be 400 or greater, and the respon
 
 ## Entry points
 
+*(where not specified, the HTTP Status Code of the response will be 200)*
+
 ### List the available languages
 
 You can call `/api/locales/` (with a `GET` method) to get a list of available languages.
@@ -158,6 +160,19 @@ Example:
     "changed": true
 }
 ```
+
+
+### Update package translations
+
+Every time a user downloads a package from PRB or from the marketplace, a POST call should be made to `/api/package/update/translations/` with the following parameters in the body:
+
+- `handle`: the package handle
+- `version`: the package handle
+- `archive`: the ZIP archive containing the package
+
+Community Translation will check if the package needs updated translations.
+If no new translations are needed, the response will have an HTTP Status code of 304 (*"Not Modified"*) and the response body will be empty.
+If some translation file have been updated, the response will have an HTTP Status code of 201 (*"Created"*) and the response body will be the new ZIP file with the updated language files.
 
 
 ## Sample code to perform API calls
@@ -483,5 +498,5 @@ try {
 echo 'HTTP response code: ', $api->getLastResponseCode(), "\n";
 echo 'HTTP response content-type: ', $api->getLastResponseType(), "\n";
 echo 'HTTP response: ', "\n";
-var_dump($api->getLastResponseData();
+var_dump($api->getLastResponseData());
 ```
