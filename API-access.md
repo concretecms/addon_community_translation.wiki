@@ -178,13 +178,14 @@ If some translation file have been updated, the response will have an HTTP Statu
 ### Listing recently updated package translations
 
 To list the packages whose translations have been updated after a certain date, you can perform a GET call to `/api/package/updated/translations/`, specifying in the `since` querystring parameter the Unix timestamp to limit the results (for instance, if you want to list the packages updated after `2016-03-22 15:53:13 (UTC)`, your request should be `/api/package/updated/translations/?since=1458661993`.
+
 The result will be a JSON array of objects with two keys: `handle` (the package handle) and `version` (the package version). For instance:
 
 ```json
 [
-    {"handle":"community_translation","version":"0.0.1"},
-    {"handle":"community_translation","version":"1.0.0"},
-    {"handle":"handyman","version":"1.2.3"}
+    {"handle": "community_translation", "version": "0.0.1"},
+    {"handle": "community_translation", "version": "1.0.0"},
+    {"handle": "handyman", "version": "1.2.3"}
 ]
 ```
 
