@@ -169,6 +169,7 @@ Every time a user downloads a package from PRB or from the marketplace, a POST c
 - `handle`: the package handle
 - `version`: the package handle
 - `archive`: the ZIP archive containing the package
+- `keepOldTranslations` (optional) if this field is set and it's not empty, the existing package translations will be merged with the ones that come from Community Translation
 
 Community Translation will check if the package needs updated translations.
 If no new translations are needed, the response will have an HTTP Status code of 304 (*"Not Modified"*) and the response body will be empty.
