@@ -21,12 +21,12 @@ The current repository contains newer versions. Until version 5.7, the translata
 
 So, we'll need to define these 3 "Git Repositories".
 
-| Mnemonic name             |                     concrete5 Legacy                      | concrete5 5.7                                      | concrete5                                          |
-|---------------------------|:---------------------------------------------------------:|----------------------------------------------------|----------------------------------------------------|
-| Package handle            | concrete5                                                 | concrete5                                          | concrete5                                          |
-| Repository URL            | [url](https://github.com/concrete5/concrete5-legacy.git)  | [url](https://github.com/concrete5/concrete5.git)  | [url](https://github.com/concrete5/concrete5.git)  |
-| Directory to parse        | web/concrete                                              | web/concrete                                       | concrete                                           |
-| Base directory for places | concrete                                                  | concrete                                           | concrete                                           |
-| Parse tags                | Yes, with filter: < 5.7                                   | Yes, with filter: ≥ 5.7 and < 7                    | Yes, with filter: ≥ 8                              |
-| Tag-to-version regex      | `/^(\d+(?:\.\d+)*)$/`                                     | `/^(\d+(?:\.\d+)*)$/`                              | `/^(\d+(?:\.\d+)*)$/`                              |
-| Development branches      | `master` branch assigned to the `dev-5.6` version         | `5.7.x` branch assigned to the `dev-5.7` version   | `develop` branch assigned to the `dev-8` version   |
+| Mnemonic name             |                     concrete5 Legacy                     | concrete5 5.7                                     | concrete5                                         |
+|---------------------------|:--------------------------------------------------------:|---------------------------------------------------|---------------------------------------------------|
+| Package handle            | concrete5                                                | concrete5                                         | concrete5                                         |
+| Repository URL            | [url](https://github.com/concrete5/concrete5-legacy.git) | [url](https://github.com/concrete5/concrete5.git) | [url](https://github.com/concrete5/concrete5.git) |
+| Directory to parse        | `web/concrete`                                           | `web/concrete`                                    | `concrete`                                        |
+| Base directory for places | *empty*                                                  | *empty*                                           | *empty*                                           |
+| Parse tags                | Yes, with filter: < 5.7                                  | Yes, with filter: ≥ 5.7 and < 7                   | Yes, with filter: ≥ 8                             |
+| Tag-to-version regex      | `/^(\d+(?:\.\d+)*)$/`                                    | `/^(\d+(?:\.\d+)*)$/`                             | `/^(\d+(?:\.\d+)*)$/`                             |
+| Development branches      | `master` branch assigned to the `dev-5.6` version        | `5.7.x` branch assigned to the `dev-5.7` version  | `develop` branch assigned to the `dev-8` version  |
