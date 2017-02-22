@@ -11,6 +11,8 @@ If you use tags to mark the releases of your project, you can instruct Community
 
 So, this functionality can be used for importing strings from both releases and development versions.
 
+Once you defined the git repositories, you can schedule the execution of the `concrete/bin/concrete5 ct:git-repository` command: it will import the tagged versions (just once per tag) and the development branches.
+
 ### Example
 
 Let's analyze what could be done for concrete5 (but the same approach can be applicable for any other project).
