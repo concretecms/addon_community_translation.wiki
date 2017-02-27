@@ -17,12 +17,12 @@ concrete/bin/concrete5 ct:transifex-translations --create concrete5-packages
 To import the concrete5 translations from Transifex, creating locales if they don't yet exist, a resource at a time:
 
 ```sh
-concrete/bin/concrete5 ct:transifex-translations --create --approve concrete5 core-562
-concrete/bin/concrete5 ct:transifex-translations --create --approve concrete5 core-5621
-concrete/bin/concrete5 ct:transifex-translations --create --approve concrete5 core-563
-concrete/bin/concrete5 ct:transifex-translations --create --approve concrete5 core-dev-56
-concrete/bin/concrete5 ct:transifex-translations --create --approve concrete5 core-dev-57
-concrete/bin/concrete5 ct:transifex-translations --create --approve concrete5 core-dev-8
+concrete/bin/concrete5 ct:transifex-translations --create --approve --resource core-562 concrete5
+concrete/bin/concrete5 ct:transifex-translations --create --approve --resource core-5621 concrete5
+concrete/bin/concrete5 ct:transifex-translations --create --approve --resource core-563 concrete5
+concrete/bin/concrete5 ct:transifex-translations --create --approve --resource core-dev-56 concrete5
+concrete/bin/concrete5 ct:transifex-translations --create --approve --resource core-dev-57 concrete5
+concrete/bin/concrete5 ct:transifex-translations --create --approve --resource core-dev-8 concrete5
 ```
 
 ### Notes
